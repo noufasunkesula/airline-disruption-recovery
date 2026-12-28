@@ -3,14 +3,14 @@
 locals {
   functions = {
     tick           = { memory = 1024, timeout = 60, role = "loop" }
-    solve_aircraft = { memory = 4096, timeout = 300, role = "loop" }
+    solve_aircraft = { memory = 3008, timeout = 300, role = "loop" }
     solve_crew     = { memory = 3008, timeout = 180, role = "loop" }
     commit         = { memory = 3008, timeout = 180, role = "loop" }
     publish        = { memory = 3008, timeout = 180, role = "loop" }
     halt           = { memory = 512, timeout = 60, role = "loop" }
     feed           = { memory = 2048, timeout = 120, role = "loop" }
     advisory       = { memory = 2048, timeout = 120, role = "loop" }
-    whatif         = { memory = 4096, timeout = 240, role = "read" }
+    whatif         = { memory = 3008, timeout = 240, role = "read" }
     api            = { memory = 1024, timeout = 29, role = "read" }
   }
   log_arns = [for k, _ in local.functions : "${aws_cloudwatch_log_group.fn[k].arn}:*"]

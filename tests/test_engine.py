@@ -174,3 +174,12 @@ def test_execution_never_departs_without_aircraft(net):
     st.ac_loc[st.plan_ac[f]] = (st.orig[f] + 1) % len(st.airports)   # move the tail away
     execute(st, Cap(), t0, t0 + 120)
     assert st.status[f] != DEPARTED
+
+
+def test_copilot_strips_model_reasoning():
+    import re
+    with open("services/handlers.py", encoding="utf-8") as fh:
+        src = fh.read()
+    pat = re.search(r're\.sub\(r"(.+?)", "", text, flags=re\.DOTALL\)', src).group(1)
+    out = re.sub(pat, "", "<thinking>plan the tools</thinking> CA1754 was cancelled.", flags=re.DOTALL).strip()
+    assert out == "CA1754 was cancelled."

@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import time
 import uuid
 
@@ -261,7 +262,8 @@ TOOLS = [
     {"toolSpec": {"name": "get_flight", "description": "Status, plan, aircraft, crew and the recorded reason for one "
                   "flight number (e.g. CA1234).", "inputSchema": {"json": {"type": "object", "properties": {
                       "flight_no": {"type": "string"}}, "required": ["flight_no"]}}}},
-    {"toolSpec": {"name": "list_advisories", "description": "Validated ATC advisories currently applied for an airport.",
+    {"toolSpec": {"name": "list_advisories", "description": "Validated ATC advisories currently applied to the planner. "
+                  "Pass airport (3-letter IATA code) only if the user named one; otherwise omit it to list all.",
                   "inputSchema": {"json": {"type": "object", "properties": {"airport": {"type": "string"}}}}}},
     {"toolSpec": {"name": "run_whatif", "description": "Re-plan from the live state under scenarios, e.g. an airport "
                   "at a fraction of its forecast slots. Returns cancellations and cost per scenario.",
@@ -281,14 +283,21 @@ COPILOT_SYSTEM = (
 def _tool(name: str, args: dict) -> dict:
     t = twin.table()
     if name == "get_kpis":
-        return t.get_item(Key={"pk": "KPI", "sk": "latest"}).get("Item", {})
+        k = dict(t.get_item(Key={"pk": "KPI", "sk": "latest"}).get("Item", {}))
+        if "CancelRateToDate" in k:      # the model reads a bare fraction as a percentage; hand it the percentage
+            k["CancelRateToDatePct"] = round(float(k.pop("CancelRateToDate")) * 100, 2)
+        return k
     if name == "get_flight":
         from boto3.dynamodb.conditions import Key
         items = t.query(KeyConditionExpression=Key("pk").eq(f"FLIGHT#{args['flight_no'].upper()}"),
                         ScanIndexForward=False, Limit=2)["Items"]
         return {"flights": items} if items else {"error": "flight not on the current board"}
     if name == "list_advisories":
-        a = [x for x in twin.advisories() if not args.get("airport") or x["airport"] == args["airport"].upper()]
+        every = twin.advisories()
+        ap = (args.get("airport") or "").upper()
+        a = [x for x in every if not ap or x["airport"] == ap]
+        if ap and not a:
+            return {"advisories": [], "note": f"no validated advisory for {ap}", "all_active": every[-10:]}
         return {"advisories": a[-10:]}
     if name == "run_whatif":
         scales = args.get("capacity_scales") or [0.5, 1.0, 1.5]
@@ -297,6 +306,11 @@ def _tool(name: str, args: dict) -> dict:
         r = _sfn.start_sync_execution(stateMachineArn=WHATIF_SFN, input=json.dumps({"scenarios": items}))
         return json.loads(r.get("output", "{}")) if r["status"] == "SUCCEEDED" else {"error": r.get("error", r["status"])}
     return {"error": f"unknown tool {name}"}
+
+
+def clean_answer(text: str) -> str:
+    """Nova can emit its reasoning in <thinking> tags; controllers get only the answer."""
+    return re.sub(r"<thinking>.*?</thinking>", "", text, flags=re.DOTALL).strip()
 
 
 def copilot(question: str) -> dict:
@@ -313,7 +327,7 @@ def copilot(question: str) -> dict:
         uses = [c["toolUse"] for c in msg["content"] if "toolUse" in c]
         if r["stopReason"] != "tool_use" or not uses:
             text = " ".join(c["text"] for c in msg["content"] if "text" in c)
-            return {"answer": text, "tools": trace, "stop": r["stopReason"]}
+            return {"answer": clean_answer(text), "tools": trace, "stop": r["stopReason"]}
         results = []
         for u in uses:
             out = _tool(u["name"], u.get("input", {}))

@@ -202,7 +202,7 @@ def architecture():
             420, 410, 1200, 330, "#E7157B", "#F06BAA")
     p.edge(sch_b, p.anchor(420, 578), APPINT, exit=(1, 0.5))
     tick = p.icon("lambda", 456, 520, COMPUTE, lbl("Tick", "lease + clock"))
-    acs = p.icon("lambda", 600, 520, COMPUTE, lbl("Solve aircraft", "time-space MILP", "HiGHS · 4 GB"))
+    acs = p.icon("lambda", 600, 520, COMPUTE, lbl("Solve aircraft", "time-space MILP", "HiGHS · 3 GB"))
     crs = p.icon("lambda", 760, 520, COMPUTE, lbl("Solve crew", "CP-SAT repair", "keep/swap/reserve/DH"))
     dec_r = p.diamond("Near-term<br>flights<br>uncovered?", 900, 490, 120, 112)
     grd = p.icon("lambda", 1070, 520, COMPUTE, lbl("Plan guard", "6 checks G1–G6"))
@@ -308,7 +308,7 @@ def loop_page():
             1840, 222, "#E7157B", "#F06BAA")
     xs = [110, 380, 650, 900, 1150, 1400]
     tick = p.icon("lambda", xs[0], 196, COMPUTE, lbl("Tick", "lease · clock"))
-    ac = p.icon("lambda", xs[1], 196, COMPUTE, lbl("SolveAircraft", "MILP · 4 GB · 300 s"))
+    ac = p.icon("lambda", xs[1], 196, COMPUTE, lbl("SolveAircraft", "MILP · 3 GB · 300 s"))
     cr = p.icon("lambda", xs[2], 196, COMPUTE, lbl("SolveCrew", "CP-SAT · 8 workers"))
     d1 = p.diamond("AnotherRound<br><span style='font-weight:normal;font-size:10px'>Choice</span>", xs[3] - 34, 166,
                    128, 112)
