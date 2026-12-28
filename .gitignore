@@ -1,0 +1,12 @@
+data/raw/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tfstate*
+.terraform/
+*.tfvars
+results/*.parquet
+*.pkl
+results/*.log
+.terraform.lock.hcl.bak

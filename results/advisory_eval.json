@@ -1,0 +1,40 @@
+{
+ "apac.amazon.nova-micro-v1:0": {
+  "n": 120,
+  "valid": 106,
+  "malformed": 14,
+  "field_correct": {
+   "airport": 106,
+   "program": 73,
+   "start_utc": 105,
+   "end_utc": 106,
+   "rate_per_hour": 74
+  },
+  "exact": 70,
+  "accepted_correct": 70,
+  "accepted_wrong": 29,
+  "rejected_valid": 9,
+  "rejected_malformed": 12,
+  "tokens_in": 42179,
+  "tokens_out": 9019
+ },
+ "apac.amazon.nova-lite-v1:0": {
+  "n": 120,
+  "valid": 106,
+  "malformed": 14,
+  "field_correct": {
+   "airport": 106,
+   "program": 106,
+   "start_utc": 106,
+   "end_utc": 106,
+   "rate_per_hour": 102
+  },
+  "exact": 102,
+  "accepted_correct": 102,
+  "accepted_wrong": 0,
+  "rejected_valid": 4,
+  "rejected_malformed": 14,
+  "tokens_in": 42179,
+  "tokens_out": 9818
+ }
+}
