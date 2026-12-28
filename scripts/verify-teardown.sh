@@ -20,5 +20,13 @@ chk dashboards   aws cloudwatch list-dashboards --query "DashboardEntries[?start
 chk event-bus    aws events list-event-buses --query "EventBuses[?starts_with(Name,'p3-irops')].Name"
 chk sqs          aws sqs list-queues --queue-name-prefix p3-irops --query "QueueUrls"
 chk http-api     aws apigatewayv2 get-apis --query "Items[?starts_with(Name,'p3-irops')].Name"
-chk kms-live     aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=p3-irops-recovery --resource-type-filters kms --query "ResourceTagMappingList[].ResourceARN"
+# KMS keys cannot be deleted at once: a key in PendingDeletion is gone for billing, so only live keys count.
+kms_live() {
+  for k in $(aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=p3-irops-recovery \
+               --resource-type-filters kms --query "ResourceTagMappingList[].ResourceARN" "$@"); do
+    st=$(aws kms describe-key --key-id "$k" --query "KeyMetadata.KeyState" "$@")
+    [ "$st" = "PendingDeletion" ] || echo "$k ($st)"
+  done
+}
+chk kms-live     kms_live
 echo; [ $left = 0 ] && echo "TEARDOWN VERIFIED: nothing left" || { echo "RESOURCES REMAIN"; exit 1; }
