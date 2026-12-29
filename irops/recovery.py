@@ -28,7 +28,7 @@ def needs_another_round(st: State, ap, cp, now: int, prev_uncovered: int | None,
     return bool(near) and (prev_uncovered is None or len(cp.uncovered) < prev_uncovered)
 
 
-def commit(st: State, cap, now: int, ap, cp, cuts: dict) -> dict:
+def commit(st: State, cap, now: int, ap, cp, cuts: dict, aware: bool | None = None) -> dict:
     """Guard the final plan, then write it into the live state. Returns a summary record."""
     r = st.r
     uncovered = set(cp.uncovered)
@@ -40,7 +40,7 @@ def commit(st: State, cap, now: int, ap, cp, cuts: dict) -> dict:
         deferred |= {g for g, d in ap.dep.items() if ap.ac[g] == a and d > t and g not in uncovered}
     dep_of = {f: d for f, d in ap.dep.items() if f not in uncovered and f not in deferred}
     crew_of = {f: cp.crew_of[f] for f in dep_of if f in cp.crew_of}
-    violations = guard.check(st, cap, now, dep_of, ap.ac, crew_of, cp.deadheads)
+    violations = guard.check(st, cap, now, dep_of, ap.ac, crew_of, cp.deadheads, aware)
     horizon_end = now + r.epoch
     held = 0
     for f in ap.flights:
@@ -88,8 +88,9 @@ def _why_cancelled(st: State, cap, now: int, f: int, crew_reason: bool) -> str:
 class Optimizer:
     name = "optimizer"
 
-    def __init__(self, ac_time_limit: float = 30.0, crew_time_limit: float = 10.0):
-        self.ac_time_limit, self.crew_time_limit = ac_time_limit, crew_time_limit
+    def __init__(self, ac_time_limit: float = 30.0, crew_time_limit: float = 10.0, hotel_aware: bool | None = None):
+        """hotel_aware=False plans with the flat 10 h rest rule even when the world has hotels (the old plan)."""
+        self.ac_time_limit, self.crew_time_limit, self.aware = ac_time_limit, crew_time_limit, hotel_aware
         self.log: list[dict] = []
 
     def plan(self, st: State, cap, now: int) -> dict:
@@ -99,14 +100,14 @@ class Optimizer:
         prev = None
         while True:
             ap = aircraft.solve(st, cap, now, cuts, self.ac_time_limit)
-            cp = crew.solve(st, ap.dep, ap.ac, now, self.crew_time_limit)
+            cp = crew.solve(st, ap.dep, ap.ac, now, self.crew_time_limit, self.aware)
             rounds.append((ap, cp))
             if not needs_another_round(st, ap, cp, now, prev, len(rounds)):
                 break
             prev = len(cp.uncovered)
             cuts = merge_cuts(cuts, cp.cuts)
         ap, cp = rounds[-1]
-        rec = commit(st, cap, now, ap, cp, cuts)
+        rec = commit(st, cap, now, ap, cp, cuts, self.aware)
         rec.pop("violation_detail")
         rec |= {"rounds": len(rounds), "ac_seconds": round(sum(a.seconds for a, _ in rounds), 2),
                 "crew_seconds": round(sum(c.seconds for _, c in rounds), 2),

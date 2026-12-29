@@ -36,10 +36,12 @@ class CrewPlan:
     notes: list = field(default_factory=list)
 
 
-def solve(st: State, dep_of: dict, ac_of: dict, now: int, time_limit: float = 10.0) -> CrewPlan:
+def solve(st: State, dep_of: dict, ac_of: dict, now: int, time_limit: float = 10.0,
+          aware: bool | None = None) -> CrewPlan:
+    """aware: plan with hotel-to-hotel rest (True), the flat 10 h rule (False), or the live book's setting."""
     t0 = time.perf_counter()
     r, costs = st.r, st.cfg.costs
-    book = st.crews.copy()
+    book = st.crews.copy(aware)
     order = sorted(dep_of, key=dep_of.get)
     leg = {f: (int(st.orig[f]), int(st.dest[f]), dep_of[f], dep_of[f] + int(st.block[f])) for f in order}
 
@@ -159,7 +161,7 @@ def solve(st: State, dep_of: dict, ac_of: dict, now: int, time_limit: float = 10
         f = pc[0]
         o = leg[f][0]
         earliest = min([book.earliest_new_duty_dep(c) for c in at_station[o] if not book.is_reserve[c]] +
-                       [max(now + r.reserve_callout + r.report_before_dep, book.earliest_new_duty_dep(c))
+                       [max(now + book._callout(o, now) + r.report_before_dep, book.earliest_new_duty_dep(c))
                         for c in at_station[o] if book.is_reserve[c]] + [10**9])
         earliest = -(-max(earliest, leg[f][2] + 30) // 15) * 15     # at least 30 min later than now planned
         shift = earliest - leg[f][2]

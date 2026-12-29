@@ -79,3 +79,24 @@ chain.
 GitHub Actions assumes an IAM role through OIDC, scoped to this repository's `main` branch and to pushing one
 ECR repository. Gates: ruff, pytest, terraform fmt/validate/tflint, Checkov, Trivy (config + image) and
 gitleaks. Terraform state sits in S3 with native lockfiles. The provider pins the account ID.
+
+## ADR-013 · Crew rest counts from hotel to hotel
+A flat 10 h release-to-report rest is legal on paper but can fail at the hotel desk: under 14 CFR 117.25 the
+rest must hold an 8 h uninterrupted sleep opportunity, so shuttle and check-in time come out of it. In a
+snowstorm, with the contract hotel full, 10 h is not enough. `irops/hotel.py` models it:
+
+- **Rooms:** each station's contract block is sized to its busiest pre-storm night of away-from-base rests,
+  plus 15 %. Beyond that, an overflow hotel (same size, twice as far), then "walked" (a 1 h wait and three
+  times as far). Crews check in first come, first served, and the tier fixes their rest.
+- **Transport:** 30 min one way at hubs, 20 min elsewhere, scaled by `1 + 1.5 × (1 − throughput ratio)`, so
+  a closed airport has 2.5× slower roads. The ratio is the same exogenous signal the aircraft model uses.
+- **Rest:** `max(10 h, 8 h sleep + 15 min check-in + transport both ways [+ wait])`. At home base: 10 h.
+- **Reserves:** call-out notice grows by the extra drive time in bad weather.
+
+The replay world always applies these rules. The optimiser can plan hotel-blind (the flat rule) or
+hotel-aware; the guard checks with the same rules the planner used. A flight whose published crew passes the
+flat rule but fails hotel-to-hotel at departure is logged as a *hotel desk failure*.
+
+Room counts and transport times are modelled, not measured: there is no public data on airline hotel
+contracts. Known simplifications: the planner counts current occupancy but not rooms its own plan will need
+later in the horizon; line-crew bases are taken as the station of each crew's first duty.

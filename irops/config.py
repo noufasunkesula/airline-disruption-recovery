@@ -19,6 +19,17 @@ class Rules:
     reserve_share: float = 0.05         # reserve crews as a share of daily duties starting at a hub
     reserve_callout: int = 120          # minutes from call to report
     hubs: int = 8                       # top stations by departures hold reserves and maintenance
+    # Crew accommodation (irops/hotel.py; modelled values, the sleep rule is 14 CFR 117.25)
+    sleep_opportunity: int = 480        # 8 h uninterrupted sleep inside the rest period
+    hotel_checkin: int = 15             # front desk + room
+    transport_hub: int = 30             # normal one-way airport <-> contract hotel, hub
+    transport_other: int = 20           # same, outstation
+    storm_road_factor: float = 1.5      # transport x (1 + 1.5 x (1 - airport throughput ratio))
+    overflow_transport_mult: float = 2.0
+    walked_transport_mult: float = 3.0
+    walked_wait: int = 60               # waiting at the airport while scheduling finds a room
+    room_buffer: float = 0.15           # contract block = busiest normal night + 15 %
+    min_rooms: int = 2
     # Passengers
     min_pax_connect: int = 40
     connect_share: float = 0.35         # share of pax on a hub-bound flight who connect onward

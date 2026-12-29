@@ -341,6 +341,116 @@
   "reserve_calls": 0,
   "deadheads": 0
  },
+ "legacy_hotel": {
+  "flights": 22381,
+  "cancelled": 3165,
+  "cancel_rate": 0.14141459273490908,
+  "storm_cancel_rate": 0.24815337372396049,
+  "otp15": 0.8721378018318068,
+  "avg_arr_delay_min": 11.498282681099084,
+  "pax": 2679213,
+  "pax_disrupted": 432546,
+  "pax_rebooked": 124386,
+  "pax_stranded": 308160,
+  "pax_delay_hours": 17996727.566666666,
+  "storm_pax_delay_hours": 17234853.116666667,
+  "avg_pax_delay_min": 403.03016370852185,
+  "aircraft_swaps": 14778,
+  "disruption_cost_usd": 1388088730.9,
+  "by_day": {
+   "2026-01-22": {
+    "scheduled": 2593.0,
+    "cancelled": 56.0,
+    "otp15": 0.9795033504138747,
+    "pax_disrupted": 8785.0,
+    "pax_stranded": 1554.0,
+    "pax_delay_h": 189239.78333333333,
+    "cancel_rate": 0.021596606247589665
+   },
+   "2026-01-23": {
+    "scheduled": 2577.0,
+    "cancelled": 51.0,
+    "otp15": 0.9786223277909739,
+    "pax_disrupted": 8512.0,
+    "pax_stranded": 2754.0,
+    "pax_delay_h": 249240.03333333333,
+    "cancel_rate": 0.01979045401629802
+   },
+   "2026-01-24": {
+    "scheduled": 2233.0,
+    "cancelled": 909.0,
+    "otp15": 0.93202416918429,
+    "pax_disrupted": 115059.0,
+    "pax_stranded": 78164.0,
+    "pax_delay_h": 5039423.016666667,
+    "cancel_rate": 0.4070756829377519
+   },
+   "2026-01-25": {
+    "scheduled": 2567.0,
+    "cancelled": 1418.0,
+    "otp15": 0.5613577023498695,
+    "pax_disrupted": 184131.0,
+    "pax_stranded": 159164.0,
+    "pax_delay_h": 8344864.066666666,
+    "cancel_rate": 0.5523957927541878
+   },
+   "2026-01-26": {
+    "scheduled": 2510.0,
+    "cancelled": 591.0,
+    "otp15": 0.3996873371547681,
+    "pax_disrupted": 89745.0,
+    "pax_stranded": 57576.0,
+    "pax_delay_h": 3487682.65,
+    "cancel_rate": 0.2354581673306773
+   },
+   "2026-01-27": {
+    "scheduled": 2367.0,
+    "cancelled": 45.0,
+    "otp15": 0.8268733850129198,
+    "pax_disrupted": 10194.0,
+    "pax_stranded": 2571.0,
+    "pax_delay_h": 264229.9166666667,
+    "cancel_rate": 0.019011406844106463
+   },
+   "2026-01-28": {
+    "scheduled": 2372.0,
+    "cancelled": 27.0,
+    "otp15": 0.95863539445629,
+    "pax_disrupted": 5060.0,
+    "pax_stranded": 1039.0,
+    "pax_delay_h": 98653.46666666666,
+    "cancel_rate": 0.011382799325463743
+   },
+   "2026-01-29": {
+    "scheduled": 2587.0,
+    "cancelled": 42.0,
+    "otp15": 0.9862475442043221,
+    "pax_disrupted": 6739.0,
+    "pax_stranded": 2236.0,
+    "pax_delay_h": 158422.91666666666,
+    "cancel_rate": 0.01623502126014689
+   },
+   "2026-01-30": {
+    "scheduled": 2575.0,
+    "cancelled": 26.0,
+    "otp15": 0.9721459395841506,
+    "pax_disrupted": 4321.0,
+    "pax_stranded": 3102.0,
+    "pax_delay_h": 164971.71666666667,
+    "cancel_rate": 0.010097087378640776
+   }
+  },
+  "reserve_calls": 0,
+  "deadheads": 0,
+  "hotel_desk_fails": 0,
+  "hotel_desk_fails_flown_late": 0,
+  "check_ins_contract": 9467,
+  "check_ins_overflow": 1098,
+  "check_ins_walked": 5,
+  "contract_rooms": 1727,
+  "stations_over_contract": 72,
+  "worst_station_load": 2.5
+ },
  "optimizer": {
   "flights": 22381,
   "cancelled": 2813,
@@ -452,5 +562,245 @@
   "sum_repaired": 20923,
   "reserve_calls": 0,
   "deadheads": 11
+ },
+ "optimizer_hotel": {
+  "flights": 22381,
+  "cancelled": 2823,
+  "cancel_rate": 0.1261337741834592,
+  "storm_cancel_rate": 0.23188646360693835,
+  "otp15": 0.9717251252684324,
+  "avg_arr_delay_min": 2.5493404233561714,
+  "pax": 2679213,
+  "pax_disrupted": 371370,
+  "pax_rebooked": 100259,
+  "pax_stranded": 271111,
+  "pax_delay_hours": 15413692.283333333,
+  "storm_pax_delay_hours": 15237378.9,
+  "avg_pax_delay_min": 345.1840286681201,
+  "aircraft_swaps": 14657,
+  "disruption_cost_usd": 1190157806.4499998,
+  "by_day": {
+   "2026-01-22": {
+    "scheduled": 2593.0,
+    "cancelled": 6.0,
+    "otp15": 0.9965210668728257,
+    "pax_disrupted": 1140.0,
+    "pax_stranded": 178.0,
+    "pax_delay_h": 22745.416666666668,
+    "cancel_rate": 0.0023139220979560356
+   },
+   "2026-01-23": {
+    "scheduled": 2577.0,
+    "cancelled": 5.0,
+    "otp15": 0.9961119751166407,
+    "pax_disrupted": 1519.0,
+    "pax_stranded": 409.0,
+    "pax_delay_h": 51138.433333333334,
+    "cancel_rate": 0.0019402405898331393
+   },
+   "2026-01-24": {
+    "scheduled": 2233.0,
+    "cancelled": 865.0,
+    "otp15": 0.9780701754385965,
+    "pax_disrupted": 107898.0,
+    "pax_stranded": 68574.0,
+    "pax_delay_h": 4468526.033333333,
+    "cancel_rate": 0.38737124944021495
+   },
+   "2026-01-25": {
+    "scheduled": 2567.0,
+    "cancelled": 1367.0,
+    "otp15": 0.8583333333333333,
+    "pax_disrupted": 175567.0,
+    "pax_stranded": 148611.0,
+    "pax_delay_h": 7809816.833333333,
+    "cancel_rate": 0.5325282430853135
+   },
+   "2026-01-26": {
+    "scheduled": 2510.0,
+    "cancelled": 524.0,
+    "otp15": 0.9063444108761329,
+    "pax_disrupted": 73588.0,
+    "pax_stranded": 50056.0,
+    "pax_delay_h": 2798943.9,
+    "cancel_rate": 0.20876494023904382
+   },
+   "2026-01-27": {
+    "scheduled": 2367.0,
+    "cancelled": 35.0,
+    "otp15": 0.9622641509433962,
+    "pax_disrupted": 6937.0,
+    "pax_stranded": 1382.0,
+    "pax_delay_h": 138095.75,
+    "cancel_rate": 0.014786649767638362
+   },
+   "2026-01-28": {
+    "scheduled": 2372.0,
+    "cancelled": 3.0,
+    "otp15": 0.9890249050232165,
+    "pax_disrupted": 1103.0,
+    "pax_stranded": 133.0,
+    "pax_delay_h": 21996.383333333335,
+    "cancel_rate": 0.0012647554806070826
+   },
+   "2026-01-29": {
+    "scheduled": 2587.0,
+    "cancelled": 2.0,
+    "otp15": 0.9965183752417794,
+    "pax_disrupted": 690.0,
+    "pax_stranded": 105.0,
+    "pax_delay_h": 12127.75,
+    "cancel_rate": 0.0007730962504831851
+   },
+   "2026-01-30": {
+    "scheduled": 2575.0,
+    "cancelled": 16.0,
+    "otp15": 0.9902305588120359,
+    "pax_disrupted": 2928.0,
+    "pax_stranded": 1663.0,
+    "pax_delay_h": 90301.78333333333,
+    "cancel_rate": 0.006213592233009709
+   }
+  },
+  "plan_seconds_p50": 4.99,
+  "plan_seconds_p95": 14.207999999999998,
+  "plan_seconds_max": 23.65,
+  "epochs": 225,
+  "sum_violations": 39,
+  "sum_uncovered": 2954,
+  "sum_held": 39,
+  "sum_reserves": 9,
+  "sum_deadheads": 117,
+  "sum_repaired": 21028,
+  "reserve_calls": 0,
+  "deadheads": 10,
+  "hotel_desk_fails": 0,
+  "hotel_desk_fails_flown_late": 0,
+  "check_ins_contract": 9216,
+  "check_ins_overflow": 764,
+  "check_ins_walked": 2,
+  "contract_rooms": 1727,
+  "stations_over_contract": 71,
+  "worst_station_load": 2.2
+ },
+ "optimizer_hotel_blind": {
+  "flights": 22381,
+  "cancelled": 2817,
+  "cancel_rate": 0.12586568964746883,
+  "storm_cancel_rate": 0.23138849697070296,
+  "otp15": 0.9691780821917808,
+  "avg_arr_delay_min": 2.724136168472705,
+  "pax": 2679213,
+  "pax_disrupted": 370552,
+  "pax_rebooked": 100910,
+  "pax_stranded": 269642,
+  "pax_delay_hours": 15385770.866666667,
+  "storm_pax_delay_hours": 15205180.883333333,
+  "avg_pax_delay_min": 344.5587387042389,
+  "aircraft_swaps": 14772,
+  "disruption_cost_usd": 1187305139.1999998,
+  "by_day": {
+   "2026-01-22": {
+    "scheduled": 2593.0,
+    "cancelled": 6.0,
+    "otp15": 0.9965210668728257,
+    "pax_disrupted": 1140.0,
+    "pax_stranded": 178.0,
+    "pax_delay_h": 22506.300000000003,
+    "cancel_rate": 0.0023139220979560356
+   },
+   "2026-01-23": {
+    "scheduled": 2577.0,
+    "cancelled": 5.0,
+    "otp15": 0.9961119751166407,
+    "pax_disrupted": 1418.0,
+    "pax_stranded": 381.0,
+    "pax_delay_h": 50607.95,
+    "cancel_rate": 0.0019402405898331393
+   },
+   "2026-01-24": {
+    "scheduled": 2233.0,
+    "cancelled": 868.0,
+    "otp15": 0.9794871794871794,
+    "pax_disrupted": 108254.0,
+    "pax_stranded": 67460.0,
+    "pax_delay_h": 4469855.616666666,
+    "cancel_rate": 0.3887147335423197
+   },
+   "2026-01-25": {
+    "scheduled": 2567.0,
+    "cancelled": 1363.0,
+    "otp15": 0.856312292358804,
+    "pax_disrupted": 175167.0,
+    "pax_stranded": 148230.0,
+    "pax_delay_h": 7810689.083333333,
+    "cancel_rate": 0.530970003895598
+   },
+   "2026-01-26": {
+    "scheduled": 2510.0,
+    "cancelled": 519.0,
+    "otp15": 0.8935208437970869,
+    "pax_disrupted": 72835.0,
+    "pax_stranded": 49918.0,
+    "pax_delay_h": 2761549.4,
+    "cancel_rate": 0.20677290836653386
+   },
+   "2026-01-27": {
+    "scheduled": 2367.0,
+    "cancelled": 36.0,
+    "otp15": 0.9570999570999571,
+    "pax_disrupted": 7047.0,
+    "pax_stranded": 1471.0,
+    "pax_delay_h": 141782.33333333334,
+    "cancel_rate": 0.015209125475285171
+   },
+   "2026-01-28": {
+    "scheduled": 2372.0,
+    "cancelled": 2.0,
+    "otp15": 0.9877637130801687,
+    "pax_disrupted": 957.0,
+    "pax_stranded": 133.0,
+    "pax_delay_h": 21304.45,
+    "cancel_rate": 0.0008431703204047217
+   },
+   "2026-01-29": {
+    "scheduled": 2587.0,
+    "cancelled": 1.0,
+    "otp15": 0.994199535962877,
+    "pax_disrupted": 688.0,
+    "pax_stranded": 105.0,
+    "pax_delay_h": 12444.683333333334,
+    "cancel_rate": 0.00038654812524159255
+   },
+   "2026-01-30": {
+    "scheduled": 2575.0,
+    "cancelled": 17.0,
+    "otp15": 0.9894448788115715,
+    "pax_disrupted": 3046.0,
+    "pax_stranded": 1766.0,
+    "pax_delay_h": 95031.05,
+    "cancel_rate": 0.006601941747572815
+   }
+  },
+  "plan_seconds_p50": 4.74,
+  "plan_seconds_p95": 13.967999999999995,
+  "plan_seconds_max": 21.4,
+  "epochs": 225,
+  "sum_violations": 30,
+  "sum_uncovered": 2897,
+  "sum_held": 30,
+  "sum_reserves": 9,
+  "sum_deadheads": 88,
+  "sum_repaired": 20859,
+  "reserve_calls": 0,
+  "deadheads": 9,
+  "hotel_desk_fails": 19,
+  "hotel_desk_fails_flown_late": 15,
+  "check_ins_contract": 9180,
+  "check_ins_overflow": 813,
+  "check_ins_walked": 2,
+  "contract_rooms": 1727,
+  "stations_over_contract": 71,
+  "worst_station_load": 2.2
  }
 }

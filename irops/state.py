@@ -75,6 +75,7 @@ class State:
         ready = np.r_[[int(cr_first.at[c, "sched_dep"]) - 90 for c in range(n_line)], res.available_from.to_numpy()]
         self.crews = CrewBook(loc.astype(int), ready.astype(int), self.is_reserve, self.tz, self.r)
         self.used = defaultdict(int)                       # (airport, hour) -> movements executed/reserved
+        self.hotel_desk_fails: set[int] = set()            # flights whose crew was legal on paper, not after hotel time
 
     # ------------------------------------------------------------------ helpers
     def arr_of(self, f: int, dep: int) -> int:
@@ -112,25 +113,78 @@ class CrewBook:
         self.station = np.zeros(n, int)         # report station of the current duty
         self.reserve_calls = 0
         self.deadheads = 0
+        # Crew accommodation (irops/hotel.py). Off unless a HotelDesk is attached.
+        self.hotel = None                       # shared, never copied
+        self.aware = False                      # does this book's legality count rest hotel to hotel?
+        self.base = loc.copy()                  # where each crew rests at home (no hotel)
+        self.in_hotel = np.zeros(n, bool)
+        self.rest_need = np.full(n, -1)         # release -> report minutes of the current rest, -1 not set
+        self.hotel_tier = np.full(n, -1)
+        self.occ = np.zeros(len(tz), int)       # crews checked in per station
 
-    def copy(self) -> "CrewBook":
+    _SHARED = ("tz", "is_reserve", "base")
+
+    def copy(self, aware: bool | None = None) -> CrewBook:
         b = CrewBook.__new__(CrewBook)
-        b.__dict__.update({k: (v.copy() if isinstance(v, np.ndarray) and k != "tz" and k != "is_reserve" else v)
+        b.__dict__.update({k: (v.copy() if isinstance(v, np.ndarray) and k not in self._SHARED else v)
                            for k, v in self.__dict__.items()})
+        if aware is not None:
+            b.aware = aware
         return b
+
+    # ------------------------------------------------------------------ crew accommodation
+    def attach_hotel(self, desk):
+        self.hotel, self.aware = desk, True
+
+    def _rest_req(self, c: int) -> int:
+        """Minutes from release to the next report for c's current rest."""
+        if not self.aware or self.hotel is None or self.loc[c] == self.base[c]:
+            return self.r.min_rest
+        if self.rest_need[c] >= 0:
+            return int(self.rest_need[c])
+        return self.hotel.rest_needed(int(self.loc[c]), int(self.release[c]), int(self.occ[self.loc[c]]))[0]
+
+    def _callout(self, s: int, now: int) -> int:
+        if not self.aware or self.hotel is None:
+            return self.r.reserve_callout
+        return self.hotel.callout(s, now)
+
+    def check_in(self, now: int) -> int:
+        """Crews whose duty has ended away from base check in at the hotel, in release order (first come,
+        first served). Their room tier, and so their real rest, is fixed at that moment. Live book only."""
+        if self.hotel is None:
+            return 0
+        due = np.where((self.report >= 0) & ~self.in_hotel & (now - self.release > MAX_DUTY_GAP)
+                       & (self.loc != self.base) & (self.rest_need < 0))[0]
+        for c in due[np.argsort(self.release[due], kind="stable")]:
+            s = int(self.loc[c])
+            need, tier = self.hotel.rest_needed(s, int(self.release[c]), int(self.occ[s]))
+            self.in_hotel[c], self.rest_need[c], self.hotel_tier[c] = True, need, tier
+            self.occ[s] += 1
+            self.hotel.check_ins[tier] += 1
+            self.hotel.peak_load[s] = max(self.hotel.peak_load[s], self.occ[s] / self.hotel.rooms[s])
+        return len(due)
+
+    def check_flat(self, c: int, orig: int, dep: int, arr: int, now: int | None = None) -> tuple[bool, str]:
+        """The same check under the flat 10 h rule, ignoring hotels and transport."""
+        aware, self.aware = self.aware, False
+        try:
+            return self.check(c, orig, dep, arr, now)
+        finally:
+            self.aware = aware
 
     def _duty_if_flying(self, c: int, dep: int):
         """(report, block_so_far, legs_so_far) of the duty c would be on at dep, or (None, 0, 0) if resting."""
         r = self.r
         if self.report[c] >= 0 and dep - self.release[c] <= MAX_DUTY_GAP:
             return int(self.report[c]), int(self.block[c]), int(self.legs[c])
-        rest = max(self.rest_until[c], self.release[c] + r.min_rest if self.report[c] >= 0 else -10**6)
+        rest = max(self.rest_until[c], self.release[c] + self._rest_req(c) if self.report[c] >= 0 else -10**6)
         report = dep - r.report_before_dep
         return (None, 0, 0) if report < rest else (report, 0, 0)
 
     def earliest_new_duty_dep(self, c: int) -> int:
         """Earliest departure at which c could start a fresh duty."""
-        rest = max(self.rest_until[c], self.release[c] + self.r.min_rest if self.report[c] >= 0 else -10**6)
+        rest = max(self.rest_until[c], self.release[c] + self._rest_req(c) if self.report[c] >= 0 else -10**6)
         return int(max(self.ready[c], rest + self.r.report_before_dep))
 
     def check(self, c: int, orig: int, dep: int, arr: int, now: int | None = None) -> tuple[bool, str]:
@@ -143,7 +197,7 @@ class CrewBook:
         if report is None:
             return False, "rest"
         new_duty = report != self.report[c]
-        if self.is_reserve[c] and new_duty and now is not None and report < now + r.reserve_callout:
+        if self.is_reserve[c] and new_duty and now is not None and report < now + self._callout(orig, now):
             return False, "callout"
         local = report + self.tz[orig if new_duty else self.station[c]]
         if arr + r.release_after_arr - report > fdp_limit(local, legs + 1):
@@ -156,7 +210,11 @@ class CrewBook:
         report, block, legs = self._duty_if_flying(c, dep)
         if report is None or report != self.report[c]:
             if self.report[c] >= 0:
-                self.rest_until[c] = self.release[c] + self.r.min_rest
+                self.rest_until[c] = self.release[c] + self._rest_req(c)
+            if self.in_hotel[c]:                # check out
+                self.occ[self.loc[c]] -= 1
+                self.in_hotel[c] = False
+            self.rest_need[c] = self.hotel_tier[c] = -1
             report, block, legs = dep - self.r.report_before_dep, 0, 0
             self.station[c] = orig
             if self.is_reserve[c]:
@@ -180,14 +238,15 @@ class CrewBook:
     def try_legs(self, c: int, legs: list[tuple[int, int, int, int]], now: int, ride: tuple | None = None) -> bool:
         """Would c legally fly these legs [(orig, dest, dep, arr)] (after an optional deadhead ride)?"""
         saved = (self.loc[c], self.ready[c], self.report[c], self.release[c], self.block[c], self.legs[c],
-                 self.rest_until[c], self.station[c], self.reserve_calls, self.deadheads)
+                 self.rest_until[c], self.station[c], self.reserve_calls, self.deadheads,
+                 self.in_hotel[c], self.rest_need[c], self.hotel_tier[c], self.occ.copy())
         ok = True
         try:
             if ride is not None:
                 o, d, dep, arr = ride
                 if self.loc[c] != o or self.ready[c] > dep or self._duty_if_flying(c, dep)[0] is None:
                     return False
-                if self.is_reserve[c] and self.report[c] < 0 and dep - self.r.report_before_dep < now + self.r.reserve_callout:
+                if self.is_reserve[c] and self.report[c] < 0 and dep - self.r.report_before_dep < now + self._callout(o, now):
                     return False
                 self.ride(c, o, d, dep, arr)
             for o, d, dep, arr in legs:
@@ -198,4 +257,5 @@ class CrewBook:
             return ok
         finally:
             (self.loc[c], self.ready[c], self.report[c], self.release[c], self.block[c], self.legs[c],
-             self.rest_until[c], self.station[c], self.reserve_calls, self.deadheads) = saved
+             self.rest_until[c], self.station[c], self.reserve_calls, self.deadheads,
+             self.in_hotel[c], self.rest_need[c], self.hotel_tier[c], self.occ) = saved

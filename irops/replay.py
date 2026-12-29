@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from . import capacity, data, network
+from .hotel import HotelDesk
 from .state import CANCELLED, DEPARTED, SCHEDULED, State
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,8 @@ def execute(st: State, cap, t0: int, t1: int) -> dict:
             new = t1
         else:
             ok, why = st.crews.check(c, o, dep, dep + int(st.block[f]))
+            if not ok and why in ("rest", "callout") and st.crews.check_flat(c, o, dep, dep + int(st.block[f]))[0]:
+                st.hotel_desk_fails.add(f)             # legal under the flat 10 h rule, not hotel to hotel
             if not ok:
                 new = int(st.crews.ready[c]) if why == "connection" else t1
             elif not st.slot_free(cap, f, dep):
@@ -71,7 +74,7 @@ def execute(st: State, cap, t0: int, t1: int) -> dict:
     return {"flown": flown, "slips": slips}
 
 
-def setup(start="2026-01-22", end="2026-01-30"):
+def setup(start="2026-01-22", end="2026-01-30", hotel: bool = False):
     s, m, tz = data.load(ROOT / "data")
     cache = ROOT / "results" / f"net_{start}_{end}.pkl"
     if cache.exists():
@@ -84,11 +87,14 @@ def setup(start="2026-01-22", end="2026-01-30"):
     h0, h1 = int(st.sched_dep.min() // 60) - 2, int(st.sched_dep.max() // 60) + 48
     base = (pd.Timestamp("2026-01-08") - pd.Timestamp("2026-01-01")).days * 24
     cap = capacity.Capacity(m, st.airports, h0, h1, (base, base + 14 * 24))
+    if hotel:                                      # crews need rooms; rest counts from hotel to hotel
+        st.crews.attach_hotel(HotelDesk.build(net, st, cap))
     return net, st, cap, s
 
 
-def run(policy, start="2026-01-22", end="2026-01-30", until: int | None = None, verbose=True, finalize=True):
-    net, st, cap, _ = setup(start, end)
+def run(policy, start="2026-01-22", end="2026-01-30", until: int | None = None, verbose=True, finalize=True,
+        hotel: bool = False):
+    net, st, cap, _ = setup(start, end, hotel)
     r = st.r
     t = (int(st.sched_dep.min()) // 60) * 60
     t_end = until or int(st.sched_dep.max()) + max(r.delay_options) + 60
@@ -96,6 +102,7 @@ def run(policy, start="2026-01-22", end="2026-01-30", until: int | None = None, 
     while t < t_end:
         rec = policy.plan(st, cap, t)
         ex = execute(st, cap, t, t + r.epoch)
+        st.crews.check_in(t + r.epoch)
         rec.update(ex)
         if verbose and (t // 60) % 6 == 0:
             done = (st.status != SCHEDULED) & (st.sched_dep < t)

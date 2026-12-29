@@ -4,6 +4,7 @@ A flight that fails any check is held (not released to operations this hour) and
 Checks:
   G1 aircraft continuity: each tail's planned legs chain station to station with the minimum turn
   G2 crew legality: each crew's planned legs pass the duty, block, rest, connection and position rules
+     (hotel-aware plans count rest from hotel to hotel: room tier, transport, 8 h sleep; see hotel.py)
   G3 airport throughput: planned movements per airport-hour within the forecast slots
   G4 no early departures: never before the published schedule
   G5 bounded delay: never more than the maximum delay option
@@ -16,7 +17,8 @@ from collections import defaultdict
 from .state import State
 
 
-def check(st: State, cap, now: int, dep_of: dict, ac_of: dict, crew_of: dict, deadheads: dict) -> dict[int, str]:
+def check(st: State, cap, now: int, dep_of: dict, ac_of: dict, crew_of: dict, deadheads: dict,
+          aware: bool | None = None) -> dict[int, str]:
     r = st.r
     bad: dict[int, str] = {}
     order = sorted(dep_of, key=dep_of.get)
@@ -37,7 +39,7 @@ def check(st: State, cap, now: int, dep_of: dict, ac_of: dict, crew_of: dict, de
             bad.setdefault(f, "G1 aircraft not at station")
         loc[a] = (int(st.dest[f]), dep_of[f] + int(st.block[f]) + int(st.turn[f]))
     # G2 crew legality, replayed on a copy of the crew book (deadheads included)
-    book = st.crews.copy()
+    book = st.crews.copy(aware)
     rides = defaultdict(list)
     for g, cs in deadheads.items():
         for c in cs:

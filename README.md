@@ -79,6 +79,42 @@ a time.
 
 ![Solver time](media/results-solver-time.png)
 
+### Crew hotels: legal on paper vs legal at the hotel desk
+
+A 10 h rest is legal on paper. But the rest has to hold an 8 h sleep opportunity (14 CFR 117.25), so the hotel
+shuttle and the front desk come out of it. In a snowstorm, with the contract hotel full, a crew released at
+22:00 may not really be rested by 08:00. The second version of the model adds crew accommodation
+([`irops/hotel.py`](irops/hotel.py), [ADR-013](docs/DECISIONS.md)):
+
+- **Rooms:** every city has a contract hotel sized to its normal schedule (+15 %), then an overflow hotel
+  twice as far, then a hotel further out. Crews check in first come, first served.
+- **Transport:** shuttle times grow with the storm (up to 2.5× when the airport is shut).
+- **Rest counted hotel to hotel:** `max(10 h, 8 h sleep + check-in + shuttle both ways)`. In Dallas at the
+  height of the storm that is 10 h 45 in the contract hotel, 13 h 15 in the overflow hotel and 16 h 45 in a
+  hotel further out.
+- **Reserves:** call-out notice grows with the extra drive time.
+
+The same storm was replayed in this world three ways:
+
+| 22–30 Jan 2026, crews need rooms | Reactive recovery | Optimiser, hotel-blind | **Optimiser, hotel-aware** |
+|---|---|---|---|
+| Flights whose crew was legal on paper but not rested at departure | – | 19 | **0** |
+| On time (≤ 15 min) | 87.2% | 96.9% | **97.2%** |
+| Flights cancelled | 14.1% | 12.6% | 12.6% |
+| Crew nights in an overflow or distant hotel | 1,103 | 815 | **766** |
+| Disruption cost | $1.388 B | $1.187 B | $1.190 B |
+
+- **The hotel-blind plan fails at the hotel desk.** It published 19 flights with crews that were legal under
+  the flat 10 h rule but had not had their 8 h of sleep once transport was counted. 15 of them left late and
+  the rest were cancelled. The hotel-aware plan published none.
+- **It costs almost nothing.** The hotel-aware plan cancels about the same flights, runs more on time, and
+  sends fewer crews to overflow hotels. The modelled cost moves by 0.3%.
+- **The headline holds.** With hotels in the world, the optimiser still saves about $198 M against the
+  reactive desk.
+- **Modelled, not measured.** Room counts and shuttle times are estimates: there is no public data on
+  airline hotel contracts. The sleep rule is the real one. The planner sees today's hotel occupancy but not
+  the rooms its own plan will need later in the horizon.
+
 ## The AI part: the LLM reads, code decides
 
 ATC advisories (`GDP PHL AAR 4/HR 251100Z-251500Z DUE WX:SNOW ICE`) arrive as free text. Amazon Nova Lite
@@ -124,6 +160,7 @@ the model can call any tool.
 | Capacity | Airport-hour slots from the other airlines' throughput; a forecast that is exact for 6 h, then persistence | `irops/capacity.py` |
 | Aircraft | Time-space MILP on HiGHS: delay copies, cancellations, slots, end-of-horizon positioning | `irops/aircraft.py` |
 | Crew | OR-Tools CP-SAT: keep, repair pieces, deadheads, reserves; feedback cuts to the MILP | `irops/crew.py` |
+| Hotels | Crew rooms per city (contract, overflow, distant), storm transport, rest counted hotel to hotel | `irops/hotel.py` |
 | Guard | G1–G6: continuity, crew legality, slots, no early departure, delay ≤ 6 h, crewed | `irops/guard.py` |
 | Twin | Rolling-horizon replay with true capacity; reactive baseline; passenger re-accommodation MILP | `irops/replay.py`, `legacy.py`, `pax.py` |
 | Advisories | Nova extraction, date resolution, validator, evaluation harness | `irops/advisory.py`, `scripts/eval_advisory.py` |
