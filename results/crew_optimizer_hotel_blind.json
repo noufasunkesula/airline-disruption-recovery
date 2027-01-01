@@ -1,1 +1,1 @@
-{"reserve_calls": 0, "deadheads": 9, "hotel_desk_fails": 19, "hotel_desk_fails_flown_late": 15, "check_ins_contract": 9180, "check_ins_overflow": 813, "check_ins_walked": 2, "contract_rooms": 1727, "stations_over_contract": 71, "worst_station_load": 2.2}
+{"reserve_calls": 0, "deadheads": 11, "hotel_desk_fails": 58, "hotel_desk_fails_flown_late": 46, "check_ins_contract": 9180, "check_ins_overflow": 780, "check_ins_walked": 2, "contract_rooms": 1727, "stations_over_contract": 70, "worst_station_load": 2.2}

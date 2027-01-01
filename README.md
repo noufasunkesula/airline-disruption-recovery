@@ -88,32 +88,70 @@ shuttle and the front desk come out of it. In a snowstorm, with the contract hot
 
 - **Rooms:** every city has a contract hotel sized to its normal schedule (+15 %), then an overflow hotel
   twice as far, then a hotel further out. Crews check in first come, first served.
-- **Transport:** shuttle times grow with the storm (up to 2.5× when the airport is shut).
+- **Transport:** shuttle times grow with the storm (up to 2.5× when the airport is shut) and stay slow for
+  6 h after the airport recovers, because roads clear slower than runways.
 - **Rest counted hotel to hotel:** `max(10 h, 8 h sleep + check-in + shuttle both ways)`. In Dallas at the
   height of the storm that is 10 h 45 in the contract hotel, 13 h 15 in the overflow hotel and 16 h 45 in a
   hotel further out.
 - **Reserves:** call-out notice grows with the extra drive time.
 
-The same storm was replayed in this world three ways:
+The same storm was replayed in this world three ways. The solvers stop at a time limit, so each optimiser
+replay was run three times and the table shows the range (the reactive desk gives the same answer every run):
 
-| 22–30 Jan 2026, crews need rooms | Reactive recovery | Optimiser, hotel-blind | **Optimiser, hotel-aware** |
+| 22–30 Jan 2026, crews need rooms, 3 runs | Reactive recovery | Optimiser, hotel-blind | **Optimiser, hotel-aware** |
 |---|---|---|---|
-| Flights whose crew was legal on paper but not rested at departure | – | 19 | **0** |
-| On time (≤ 15 min) | 87.2% | 96.9% | **97.2%** |
-| Flights cancelled | 14.1% | 12.6% | 12.6% |
-| Crew nights in an overflow or distant hotel | 1,103 | 815 | **766** |
-| Disruption cost | $1.388 B | $1.187 B | $1.190 B |
+| Flights whose crew was legal on paper but not rested at departure | – | 58–82 | **0** |
+| On time (≤ 15 min) | 87.1% | 96.6–97.0% | **97.1%** |
+| Flights cancelled | 14.0% | 12.7% | **12.5–12.6%** |
+| Crew nights in an overflow or distant hotel | 1,106 | 782–811 | **776–797** |
+| Disruption cost | $1.379 B | $1.197–1.201 B | **$1.181–1.184 B** |
 
-- **The hotel-blind plan fails at the hotel desk.** It published 19 flights with crews that were legal under
-  the flat 10 h rule but had not had their 8 h of sleep once transport was counted. 15 of them left late and
-  the rest were cancelled. The hotel-aware plan published none.
-- **It costs almost nothing.** The hotel-aware plan cancels about the same flights, runs more on time, and
-  sends fewer crews to overflow hotels. The modelled cost moves by 0.3%.
-- **The headline holds.** With hotels in the world, the optimiser still saves about $198 M against the
+- **The hotel-blind plan fails at the hotel desk.** It published 58 to 82 flights with crews that were legal
+  under the flat 10 h rule but had not had their 8 h of sleep once transport was counted. 46 to 60 of them
+  left late and the rest were cancelled. The hotel-aware plan published none, in every run.
+- **Planning for the hotel pays for itself.** The hotel-aware plan runs more on time, cancels slightly fewer
+  flights and costs about $13–20 M less than the hotel-blind plan, because it stops publishing flights that
+  would fail at departure.
+- **The headline holds.** With hotels in the world, the optimiser still saves about $195 M against the
   reactive desk.
 - **Modelled, not measured.** Room counts and shuttle times are estimates: there is no public data on
-  airline hotel contracts. The sleep rule is the real one. The planner sees today's hotel occupancy but not
-  the rooms its own plan will need later in the horizon.
+  airline hotel contracts. The sleep rule is the real one. The planner counts the crews already in the hotel
+  and the crews landing ahead of each crew, but not rooms for flights it has not yet sent.
+
+### Stress test: full contract hotel plus a late inbound
+
+A crew-accommodations analyst suggested the next test: a full contract hotel *and* a late inbound, because
+that pairing "breaks the shuttle math and the room count at once". [`irops/stress.py`](irops/stress.py) runs it
+at the storm hub on the night of 25 Jan 2026. The contract block is already taken, and evening arrivals
+(20:00–00:00 local) hold and de-ice for an extra 90 min that the planner does not see coming. The test then
+scores the next morning's 154 departures from the hub. The solvers stop at a time limit, so a replay can
+land a little differently each time: every figure is the range over three runs.
+
+| Next-morning bank at the hub, 3 runs | Hotel-blind | Hotel-aware (occupancy now) | **Hotel-aware (counts crews ahead)** |
+|---|---|---|---|
+| Flights whose crew was legal on paper but not rested at departure | 9–14 | 0 | **0** |
+| Same, whole replay up to that morning | 27–40 | 0 | **0** |
+| On time (≤ 15 min) | 29–34% | 39–40% | 38–40% |
+| Cancelled | 96–108 | 90–93 | 92–94 |
+| Late crews sent to the overflow hotel | all, every run | all, every run | all, every run |
+| Rest a late crew really needed | 12 h 17 – 12 h 27 | same | same |
+
+- **The pairing breaks the hotel-blind plan.** A "10 h" rest from the overflow hotel needed about 12 h 30 once
+  the storm shuttle both ways and the front desk were counted. One night at one hub put 9 to 14 flights with
+  unrested crews into a single morning bank.
+- **The hotel-aware plan holds.** It re-plans every hour, so once a late crew lands and gets an overflow
+  room, the next plan sees the real rest and moves the flight. Zero in all six runs.
+- **It exposed two gaps, both fixed.**
+  - *Rooms:* the planner priced a crew's rest from the hotel's current occupancy, so a late inbound looked as
+    if it would get a contract room that earlier crews had already taken. It now counts the crews who reach
+    the desk first. Here the hourly re-plan already covered for it, so the result does not move.
+  - *Roads:* shuttle times follow the airport's throughput. Just after midnight the storm's delayed flights
+    finally land, the airport looks back to normal for an hour, and the model used to treat the roads as
+    clear. Roads now follow the airport's worst hour of the last 6 h (`road_memory_h`), so a crew released
+    into a snowed-in night gets snowed-in roads.
+- **The airport, not the crews, set the morning.** The hub was still at 13–35% of normal throughput, so most
+  of the morning bank was cancelled for lack of slots. The pairing would bite harder at a station that has
+  recovered while its hotels have not.
 
 ## The AI part: the LLM reads, code decides
 

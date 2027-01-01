@@ -98,5 +98,13 @@ hotel-aware; the guard checks with the same rules the planner used. A flight who
 flat rule but fails hotel-to-hotel at departure is logged as a *hotel desk failure*.
 
 Room counts and transport times are modelled, not measured: there is no public data on airline hotel
-contracts. Known simplifications: the planner counts current occupancy but not rooms its own plan will need
-later in the horizon; line-crew bases are taken as the station of each crew's first duty.
+contracts. When the planner prices a crew's rest before it reaches the desk, it counts the crews already
+checked in plus the crews at or flying into that station who release first (`CrewBook.occ_at_release`). A late
+inbound is therefore planned into the overflow room it will really get, not the contract room earlier crews
+have filled. Found by the full-hotel + late-inbound stress test (`irops/stress.py`). The same test showed the
+road factor bouncing back to normal just after midnight, when the storm's delayed flights land and the
+airport's hourly throughput ratio reaches 1.0 while the roads are still snowed in. Transport now uses the
+worst ratio of the last 6 h (`road_memory_h`, `hotel.road_ratio`). The solvers stop at a time limit, so the
+stress test repeats each replay (`--runs 3`) and reports ranges. Known simplifications:
+rooms for flights not yet departed are not counted; line-crew bases are taken as the station of each crew's
+first duty.

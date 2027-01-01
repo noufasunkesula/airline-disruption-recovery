@@ -1,0 +1,124 @@
+{
+ "planner": "blind",
+ "runs": 3,
+ "range": {
+  "late_inbound_flights": [
+   64,
+   64
+  ],
+  "crews_resting_at_hub": [
+   73,
+   86
+  ],
+  "late_crews_resting_at_hub": [
+   35,
+   36
+  ],
+  "late_crew_rest_h_median": [
+   12.45,
+   12.45
+  ],
+  "late_crew_rest_h_min": [
+   12.28,
+   12.32
+  ],
+  "late_crew_rest_h_max": [
+   12.45,
+   12.45
+  ],
+  "morning_bank_flights": [
+   154,
+   154
+  ],
+  "morning_bank_on_time_15": [
+   0.2857,
+   0.3442
+  ],
+  "morning_bank_cancelled": [
+   96,
+   108
+  ],
+  "morning_bank_still_waiting": [
+   1,
+   4
+  ],
+  "morning_bank_avg_delay_min": [
+   1.2,
+   2.0
+  ],
+  "hotel_desk_fails_total": [
+   27,
+   40
+  ],
+  "hotel_desk_fails_morning_bank": [
+   9,
+   14
+  ],
+  "hotel_desk_fails_flown_late": [
+   7,
+   11
+  ]
+ },
+ "each_run": [
+  {
+   "planner": "blind",
+   "late_inbound_flights": 64,
+   "crews_resting_at_hub": 80,
+   "late_crews_resting_at_hub": 35,
+   "late_crew_tiers": {
+    "1": 35
+   },
+   "late_crew_rest_h_median": 12.45,
+   "late_crew_rest_h_min": 12.32,
+   "late_crew_rest_h_max": 12.45,
+   "morning_bank_flights": 154,
+   "morning_bank_on_time_15": 0.3182,
+   "morning_bank_cancelled": 103,
+   "morning_bank_still_waiting": 1,
+   "morning_bank_avg_delay_min": 1.2,
+   "hotel_desk_fails_total": 27,
+   "hotel_desk_fails_morning_bank": 9,
+   "hotel_desk_fails_flown_late": 10
+  },
+  {
+   "planner": "blind",
+   "late_inbound_flights": 64,
+   "crews_resting_at_hub": 73,
+   "late_crews_resting_at_hub": 36,
+   "late_crew_tiers": {
+    "1": 36
+   },
+   "late_crew_rest_h_median": 12.45,
+   "late_crew_rest_h_min": 12.32,
+   "late_crew_rest_h_max": 12.45,
+   "morning_bank_flights": 154,
+   "morning_bank_on_time_15": 0.3442,
+   "morning_bank_cancelled": 96,
+   "morning_bank_still_waiting": 4,
+   "morning_bank_avg_delay_min": 1.4,
+   "hotel_desk_fails_total": 34,
+   "hotel_desk_fails_morning_bank": 13,
+   "hotel_desk_fails_flown_late": 7
+  },
+  {
+   "planner": "blind",
+   "late_inbound_flights": 64,
+   "crews_resting_at_hub": 86,
+   "late_crews_resting_at_hub": 36,
+   "late_crew_tiers": {
+    "1": 36
+   },
+   "late_crew_rest_h_median": 12.45,
+   "late_crew_rest_h_min": 12.28,
+   "late_crew_rest_h_max": 12.45,
+   "morning_bank_flights": 154,
+   "morning_bank_on_time_15": 0.2857,
+   "morning_bank_cancelled": 108,
+   "morning_bank_still_waiting": 1,
+   "morning_bank_avg_delay_min": 2.0,
+   "hotel_desk_fails_total": 40,
+   "hotel_desk_fails_morning_bank": 14,
+   "hotel_desk_fails_flown_late": 11
+  }
+ ]
+}

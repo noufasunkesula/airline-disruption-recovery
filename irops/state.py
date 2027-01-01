@@ -121,6 +121,7 @@ class CrewBook:
         self.rest_need = np.full(n, -1)         # release -> report minutes of the current rest, -1 not set
         self.hotel_tier = np.full(n, -1)
         self.occ = np.zeros(len(tz), int)       # crews checked in per station
+        self.project_rooms = True               # count crews releasing first when estimating a room tier
 
     _SHARED = ("tz", "is_reserve", "base")
 
@@ -142,7 +143,19 @@ class CrewBook:
             return self.r.min_rest
         if self.rest_need[c] >= 0:
             return int(self.rest_need[c])
-        return self.hotel.rest_needed(int(self.loc[c]), int(self.release[c]), int(self.occ[self.loc[c]]))[0]
+        s = int(self.loc[c])
+        return self.hotel.rest_needed(s, int(self.release[c]), self.occ_at_release(c))[0]
+
+    def occ_at_release(self, c: int) -> int:
+        """Rooms taken at c's station when c gets to the desk: crews already checked in, plus crews heading
+        there (or waiting to check in) who release first and so take a room before c. Without the second
+        part a late inbound crew is planned as if it gets the contract hotel that earlier crews have filled."""
+        s = int(self.loc[c])
+        if not self.project_rooms:
+            return int(self.occ[s])
+        ahead = ((self.loc == s) & (self.base != s) & ~self.in_hotel & (self.rest_need < 0)
+                 & (self.report >= 0) & (self.release < self.release[c]))
+        return int(self.occ[s] + ahead.sum())
 
     def _callout(self, s: int, now: int) -> int:
         if not self.aware or self.hotel is None:

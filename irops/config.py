@@ -25,6 +25,7 @@ class Rules:
     transport_hub: int = 30             # normal one-way airport <-> contract hotel, hub
     transport_other: int = 20           # same, outstation
     storm_road_factor: float = 1.5      # transport x (1 + 1.5 x (1 - airport throughput ratio))
+    road_memory_h: int = 6              # roads clear slower than runways: worst airport hour of the last 6 h
     overflow_transport_mult: float = 2.0
     walked_transport_mult: float = 3.0
     walked_wait: int = 60               # waiting at the airport while scheduling finds a room

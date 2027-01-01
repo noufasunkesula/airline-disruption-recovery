@@ -11,7 +11,9 @@ Each station has three tiers of rooms:
     1 overflow hotel   the same number again, twice as far
     2 walked           no room nearby: the crew waits for scheduling to find one, three times as far
 Transport time grows with the storm. The storm signal is the same exogenous airport-throughput ratio the
-aircraft model uses (other airlines' completion rate at that airport and hour).
+aircraft model uses (other airlines' completion rate at that airport and hour), taken at its worst over the
+last few hours: when delayed flights finally land after midnight the airport looks back to normal for an
+hour, but the roads are still snowed in.
 
 Rooms and transport times are modelled, not measured: there is no public data on airline hotel contracts.
 The rule they feed (sleep opportunity inside the rest period) is the real one.
@@ -25,6 +27,13 @@ import numpy as np
 from .config import DEFAULT
 
 MAX_DUTY_GAP = 240  # same as state.MAX_DUTY_GAP: a crew idle longer than this is off duty
+
+
+def road_ratio(row: np.ndarray, h: int, memory_h: int) -> float:
+    """Road conditions as a throughput ratio: the airport's worst hour from h - memory_h to h.
+    row is one airport's hourly ratio, h the hour index into it (clamped to the row)."""
+    h = min(max(h, 0), len(row) - 1)
+    return float(row[max(0, h - memory_h):h + 1].min())
 
 
 class HotelDesk:
@@ -61,8 +70,7 @@ class HotelDesk:
             ratio = getattr(_cap, "ratio", None)
             if ratio is None:
                 return 1.0
-            h = min(max(hour - _cap.hour0, 0), ratio.shape[1] - 1)
-            return float(ratio[s, h])
+            return road_ratio(ratio[s], hour - _cap.hour0, rules.road_memory_h)
         return cls(rooms, transport, ratio_of, rules)
 
     def one_way(self, s: int, t: int, tier: int) -> int:
